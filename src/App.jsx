@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDown,
   ArrowRight,
@@ -12,12 +12,21 @@ import {
   PenLine,
   ShieldCheck,
   Sparkles,
+  Sun,
+  Moon,
   X,
 } from "lucide-react";
 import { businessConfig } from "./config.js";
 import { calculateEstimate, getSeason, getSeasonLabel, getSeasonMonthNames } from "./pricing.js";
 
 const money = (amount) => `₹${Number(amount).toLocaleString("en-IN")}`;
+const themeStorageKey = "paperpilot-theme";
+const darkModeQuery = "(prefers-color-scheme: dark)";
+
+function getSavedTheme() {
+  const savedTheme = window.localStorage.getItem(themeStorageKey);
+  return savedTheme === "light" || savedTheme === "dark" ? savedTheme : null;
+}
 
 function WhatsAppButton({ message, children, className = "" }) {
   const [notice, setNotice] = useState("");
@@ -52,7 +61,7 @@ function WhatsAppButton({ message, children, className = "" }) {
   );
 }
 
-function Header() {
+function Header({ theme, onToggleTheme }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const links = [
     ["Services", "#services"],
@@ -68,15 +77,6 @@ function Header() {
           <img className="brand-logo" src={`${import.meta.env.BASE_URL}paperpilot-icon.png`} alt="" />
           <span>{businessConfig.businessName}</span>
         </a>
-        <button
-          className="mobile-menu-toggle"
-          type="button"
-          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          {menuOpen ? <X size={21} /> : <Menu size={21} />}
-        </button>
         <nav className={`main-nav ${menuOpen ? "is-open" : ""}`} aria-label="Main navigation">
           {links.map(([label, href]) => (
             <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>
@@ -88,6 +88,28 @@ function Header() {
             Book now <ArrowUpRight size={15} />
           </WhatsAppButton>
         </nav>
+        <div className="header-actions">
+          <button
+            className="theme-toggle"
+            type="button"
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            aria-pressed={theme === "dark"}
+            onClick={onToggleTheme}
+          >
+            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+            <span>{theme === "dark" ? "Dark" : "Light"}</span>
+          </button>
+          <button
+            className="mobile-menu-toggle"
+            type="button"
+            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? <X size={21} /> : <Menu size={21} />}
+          </button>
+        </div>
       </div>
     </header>
   );
@@ -509,9 +531,33 @@ function Footer() {
 }
 
 export default function App() {
+  const [themeChoice, setThemeChoice] = useState(getSavedTheme);
+  const [systemTheme, setSystemTheme] = useState(() =>
+    window.matchMedia(darkModeQuery).matches ? "dark" : "light",
+  );
+  const theme = themeChoice ?? systemTheme;
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(darkModeQuery);
+    const handleSystemThemeChange = (event) => setSystemTheme(event.matches ? "dark" : "light");
+    mediaQuery.addEventListener("change", handleSystemThemeChange);
+    return () => mediaQuery.removeEventListener("change", handleSystemThemeChange);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    if (themeChoice) {
+      window.localStorage.setItem(themeStorageKey, themeChoice);
+    } else {
+      window.localStorage.removeItem(themeStorageKey);
+    }
+  }, [theme, themeChoice]);
+
+  const toggleTheme = () => setThemeChoice(theme === "dark" ? "light" : "dark");
+
   return (
     <>
-      <Header />
+      <Header theme={theme} onToggleTheme={toggleTheme} />
       <main>
         <Hero />
         <Services />

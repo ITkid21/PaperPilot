@@ -10,6 +10,16 @@
       content="Reliable assignment writing with clear, upfront pricing and flexible booking options. Estimate your assignment cost and enquire on WhatsApp."
     />
     <title>PaperPilot | Affordable Student Writing</title>
+    <script>
+      (() => {
+        const savedTheme = localStorage.getItem("paperpilot-theme");
+        const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme =
+          savedTheme === "dark" || savedTheme === "light"
+            ? savedTheme
+            : systemPrefersDark ? "dark" : "light";
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

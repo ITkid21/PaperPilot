@@ -35,6 +35,9 @@ button { cursor: pointer; }
 .main-nav { display: flex; align-items: center; gap: 31px; }
 .main-nav > a:not(.button) { font-size: 13px; font-weight: 560; color: #526174; transition: color .18s; }
 .main-nav > a:not(.button):hover { color: var(--navy); }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.theme-toggle { display: inline-flex; align-items: center; gap: 7px; padding: 9px 10px; color: var(--navy); border: 1px solid #d5dee8; border-radius: 8px; background: #fff; font-size: 11px; font-weight: 650; }
+.theme-toggle svg { color: #b8891e; }
 .mobile-menu-toggle { display: none; border: 0; background: none; color: var(--navy); }
 .button { display: inline-flex; justify-content: center; align-items: center; gap: 9px; border: 1px solid transparent; border-radius: 8px; padding: 13px 18px; font-size: 13px; line-height: 1; font-weight: 700; transition: background .2s, color .2s, border-color .2s, transform .2s, box-shadow .2s; }
 .button:hover { transform: translateY(-2px); }
@@ -302,71 +305,102 @@ button { cursor: pointer; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    color: #e7edf4;
-    background: #0c1724;
-    --border: #2a3b4e;
-    --ink: #e7edf4;
-    --muted: #a6b5c5;
-  }
-  body { color: #e7edf4; background: #0c1724; }
-  .site-header { background: rgba(12, 23, 36, .94); border-color: #ffffff18; }
-  .brand, .mobile-menu-toggle { color: #f0f4f8; }
-  .main-nav > a:not(.button) { color: #bdc9d6; }
-  .main-nav > a:not(.button):hover { color: #fff; }
-  .button-navy { color: #102744; background: #e6edf4; }
-  .button-navy:hover { background: #fff; }
-  .button-outline { color: #e7edf4; border-color: #52657a; background: #17283b; }
-  .button-outline:hover { border-color: #aab9c8; background: #20354a; }
-  .hero-section, .service-card, .pricing-card { background: #111f2e; }
-  .eyebrow { color: #bfd0e1; border-color: #34495e; background: #17283b; }
-  .section-heading h2, .important-title h2, .contact-copy h2,
-  .hero-copy h1, .service-card h3, .pricing-card h3, .rate-line strong,
-  .package-row b { color: #e7edf4; }
-  .hero-copy h1 span { color: #aac5df; }
-  .hero-intro, .section-heading p, .service-card p, .step-card p,
-  .important-title p, .important-list li, .package-row, .rate-line span,
-  .months-label { color: #a8b7c7; }
-  .hero-assurance, .art-caption { color: #a6b5c5; }
-  .hero-assurance svg { color: #93c4a4; }
-  .hero-art { background: transparent; }
-  .hero-logo { background: #fff; border-radius: 12px; }
-  .pricing-section, .important-section { background: #101c2a; }
-  .service-card, .pricing-card { border-color: #2a3b4e; box-shadow: none; }
-  .service-card:hover { border-color: #52657a; }
-  .service-price, .package-row, .price-divider { border-color: #29394a; }
-  .service-price { color: #a9c5df; }
-  .pricing-kicker, .pricing-note { color: #a5b4c3; }
-  .pricing-featured { border-color: #8d7442; }
-  .package-row b { color: #dce5ed; }
-  .pricing-footnote { color: #d2c7a6; background: #2b281f; }
-  .pricing-note svg { color: #90bda0; }
-  .step-number { color: #bed4e8; background: #1c344b; }
-  .step-connector { background: #304357; }
-  .important-list li > span { color: #a5d0b4; background: #1d382b; }
-  .main-nav { color: #e7edf4; }
-  .calculator-panel { background: #152436; }
-  .calc-panel-title { border-color: #2c3d50; }
-  .calc-panel-title h3, .field-label { color: #dce5ed; }
-  .calc-icon { color: #b7d1e8; background: #20384f; }
-  .number-input-wrap, .select-field select { color: #e7edf4; border-color: #405367; background: #102031; }
-  .number-input-wrap input { color: #e7edf4; }
-  .number-input-wrap > span, .field-help { color: #9eafbf; }
-  .segmented-control { background: #102031; }
-  .segmented-control button { color: #adbdcc; }
-  .segmented-control button.selected { color: #e7edf4; background: #2a3d52; }
-  .estimate-breakdown { background: #102031; border-color: #2c3d50; }
-  .breakdown-row { color: #a8b7c7; }
-  .breakdown-row b { color: #e0e8ef; }
-  .estimate-total { color: #d8e2eb; border-color: #34475b; }
-  .estimate-total strong { color: #fff; }
-  .priority-contact-note { color: #e4c87f; }
-  .estimate-disclaimer { color: #a1afbd; }
-  .contact-card { background: #102744; }
-  .contact-detail b { color: #f1f4f7; }
-  .site-footer { background: #071321; }
-  .main-nav.is-open { background: #111f2e; border-color: #2a3b4e; }
-  .main-nav > a:not(.button) { border-color: #2a3b4e; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #fff;
+  background: #0c1724;
+  --border: #31465b;
+  --ink: #fff;
+  --muted: #c3c3c3;
 }
+:root[data-theme="dark"] body { color: #fff; background: #0c1724; }
+:root[data-theme="dark"] .site-header { background: rgba(9, 24, 42, .96); border-color: #ffffff20; }
+:root[data-theme="dark"] .brand,
+:root[data-theme="dark"] .mobile-menu-toggle { color: #fff; }
+:root[data-theme="dark"] .main-nav > a:not(.button) { color: #e3e3e3; }
+:root[data-theme="dark"] .main-nav > a:not(.button):hover { color: #ffd52a; }
+:root[data-theme="dark"] .theme-toggle { color: #fff; border-color: #40556c; background: #16283d; }
+:root[data-theme="dark"] .theme-toggle svg { color: #ffd52a; }
+:root[data-theme="dark"] .button-navy { color: #171717; background: #ffd52a; }
+:root[data-theme="dark"] .button-navy:hover { background: #ffe36b; }
+:root[data-theme="dark"] .button-gold { color: #171717; background: #ffd52a; }
+:root[data-theme="dark"] .button-outline { color: #fff; border-color: #536981; background: #15263a; }
+:root[data-theme="dark"] .button-outline:hover { border-color: #ffd52a; background: #203852; }
+:root[data-theme="dark"] .section-eyebrow { color: #ffd52a; }
+:root[data-theme="dark"] .hero-section,
+:root[data-theme="dark"] .service-card,
+:root[data-theme="dark"] .pricing-card { background: #14243a; }
+:root[data-theme="dark"] .eyebrow { color: #ffd52a; border-color: #3b5066; background: #182d44; }
+:root[data-theme="dark"] .section-heading h2,
+:root[data-theme="dark"] .important-title h2,
+:root[data-theme="dark"] .contact-copy h2,
+:root[data-theme="dark"] .hero-copy h1,
+:root[data-theme="dark"] .service-card h3,
+:root[data-theme="dark"] .pricing-card h3,
+:root[data-theme="dark"] .step-card h3,
+:root[data-theme="dark"] .rate-line strong,
+:root[data-theme="dark"] .package-row b { color: #fff; }
+:root[data-theme="dark"] .hero-copy h1 span { color: #ffd52a; }
+:root[data-theme="dark"] .hero-intro,
+:root[data-theme="dark"] .section-heading p,
+:root[data-theme="dark"] .service-card p,
+:root[data-theme="dark"] .step-card p,
+:root[data-theme="dark"] .important-title p,
+:root[data-theme="dark"] .important-list li,
+:root[data-theme="dark"] .package-row,
+:root[data-theme="dark"] .rate-line span,
+:root[data-theme="dark"] .months-label { color: #c7c7c7; }
+:root[data-theme="dark"] .hero-assurance,
+:root[data-theme="dark"] .art-caption { color: #d0d0d0; }
+:root[data-theme="dark"] .hero-assurance svg { color: #ffd52a; }
+:root[data-theme="dark"] .hero-art { background: transparent; }
+:root[data-theme="dark"] .hero-logo { background: #fff; border-radius: 12px; }
+:root[data-theme="dark"] .pricing-section,
+:root[data-theme="dark"] .important-section { background: #101f32; }
+:root[data-theme="dark"] .service-card,
+:root[data-theme="dark"] .pricing-card { border-color: #31465b; box-shadow: none; }
+:root[data-theme="dark"] .service-card:hover { border-color: #ffd52a; }
+:root[data-theme="dark"] .service-price,
+:root[data-theme="dark"] .package-row,
+:root[data-theme="dark"] .price-divider { border-color: #31465b; }
+:root[data-theme="dark"] .service-price { color: #ffd52a; }
+:root[data-theme="dark"] .pricing-kicker,
+:root[data-theme="dark"] .pricing-note { color: #c3c3c3; }
+:root[data-theme="dark"] .pricing-featured { border-color: #ffd52a; }
+:root[data-theme="dark"] .pricing-footnote { color: #fff0ae; background: #273047; }
+:root[data-theme="dark"] .season-tag { color: #ffd52a; background: #273047; }
+:root[data-theme="dark"] .pricing-note svg { color: #ffd52a; }
+:root[data-theme="dark"] .step-number { color: #ffd52a; background: #203752; }
+:root[data-theme="dark"] .step-connector { background: #344c65; }
+:root[data-theme="dark"] .important-list li > span { color: #171717; background: #ffd52a; }
+:root[data-theme="dark"] .calculator-section { background: #102744; }
+:root[data-theme="dark"] .calculator-intro .section-eyebrow { color: #ffd52a; }
+:root[data-theme="dark"] .calculator-intro h2 span { color: #ffd52a; }
+:root[data-theme="dark"] .calculator-panel { background: #15263a; }
+:root[data-theme="dark"] .calc-panel-title { border-color: #31465b; }
+:root[data-theme="dark"] .calc-panel-title h3,
+:root[data-theme="dark"] .field-label { color: #fff; }
+:root[data-theme="dark"] .calc-icon { color: #ffd52a; background: #273047; }
+:root[data-theme="dark"] .number-input-wrap,
+:root[data-theme="dark"] .select-field select { color: #fff; border-color: #40556c; background: #0d1d30; }
+:root[data-theme="dark"] .number-input-wrap input { color: #fff; }
+:root[data-theme="dark"] .number-input-wrap > span,
+:root[data-theme="dark"] .field-help { color: #bdbdbd; }
+:root[data-theme="dark"] .segmented-control { background: #0d1d30; }
+:root[data-theme="dark"] .segmented-control button { color: #c7c7c7; }
+:root[data-theme="dark"] .segmented-control button.selected { color: #fff; background: #29415b; }
+:root[data-theme="dark"] .estimate-breakdown { background: #0d1d30; border-color: #31465b; }
+:root[data-theme="dark"] .breakdown-row { color: #c7c7c7; }
+:root[data-theme="dark"] .breakdown-row b { color: #fff; }
+:root[data-theme="dark"] .estimate-total { color: #fff; border-color: #3b5066; }
+:root[data-theme="dark"] .estimate-total strong { color: #ffd52a; }
+:root[data-theme="dark"] .priority-contact-note { color: #ffd52a; }
+:root[data-theme="dark"] .estimate-disclaimer { color: #bdbdbd; }
+:root[data-theme="dark"] .contact-card { background: #102744; }
+:root[data-theme="dark"] .contact-detail b { color: #fff; }
+:root[data-theme="dark"] .detail-icon { color: #ffd52a; }
+:root[data-theme="dark"] .site-footer { background: #071321; }
+:root[data-theme="dark"] .footer-links a:hover,
+:root[data-theme="dark"] .footer-bottom a:hover { color: #ffd52a; }
+:root[data-theme="dark"] .main-nav.is-open { background: #14243a; border-color: #31465b; }
+:root[data-theme="dark"] .main-nav > a:not(.button) { border-color: #31465b; }
