@@ -31,14 +31,31 @@ export function calculateEstimate({ sheets, sides, category, season }) {
       writtenPages,
       ratePerSheet,
       baseCharge,
-      urgencyCharge: urgencyFee,
+      urgencyCharge: 0,
       priorityCharge: null,
       total: null,
+      totalRange: null,
     };
   }
 
-  const urgencyCharge = category === "urgent" || category === "priority" ? urgencyFee : 0;
+  const urgencyCharge = category === "urgent" ? urgencyFee : 0;
   const priorityCharge = category === "priority" ? priorityFee : 0;
+
+  if (category === "priority" && typeof priorityFee === "object") {
+    return {
+      billableSheets: validSheets,
+      writtenPages,
+      ratePerSheet,
+      baseCharge,
+      urgencyCharge,
+      priorityCharge,
+      total: null,
+      totalRange: {
+        min: baseCharge + priorityFee.min,
+        max: baseCharge + priorityFee.max,
+      },
+    };
+  }
 
   return {
     billableSheets: validSheets,
@@ -48,5 +65,6 @@ export function calculateEstimate({ sheets, sides, category, season }) {
     urgencyCharge,
     priorityCharge,
     total: baseCharge + urgencyCharge + priorityCharge,
+    totalRange: null,
   };
 }

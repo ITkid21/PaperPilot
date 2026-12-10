@@ -18,10 +18,6 @@ npm test
 npm run build
 ```
 
-## Business settings
-
-Update the business name, contact placeholders, WhatsApp number, rates, fees, and peak-season months in `src/config.js`.
-
 ## Deploy to Vercel
 
 Import the GitHub repository into Vercel and deploy. The included `vercel.json` uses `npm ci`, `npm run build`, and the `dist` output directory.

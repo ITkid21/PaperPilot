@@ -42,7 +42,7 @@ function WhatsAppButton({ message, children, className = "" }) {
         <button
           className={className}
           type="button"
-          onClick={() => setNotice("WhatsApp booking is not set up yet. Add the business number in src/config.js.")}
+          onClick={() => setNotice("WhatsApp booking is not set up yet. Please contact us by email.")}
         >
           {children}
         </button>
@@ -65,7 +65,7 @@ function Header() {
     <header className="site-header">
       <div className="header-inner container">
         <a className="brand" href="#home" aria-label={`${businessConfig.businessName} home`}>
-          <span className="brand-mark"><PenLine size={19} strokeWidth={2.2} /></span>
+          <img className="brand-logo" src={`${import.meta.env.BASE_URL}paperpilot-icon.png`} alt="" />
           <span>{businessConfig.businessName}</span>
         </a>
         <button
@@ -118,23 +118,12 @@ function Hero() {
             <span><Check size={15} /> Direct WhatsApp support</span>
           </div>
         </div>
-        <div className="hero-art" aria-label="Illustration of assignment planning" role="img">
-          <div className="art-orbit orbit-one" />
-          <div className="art-orbit orbit-two" />
-          <div className="art-sun" />
-          <div className="paper-stack">
-            <div className="paper-top">
-              <div className="paper-brand"><span className="tiny-mark"><PenLine size={11} /></span> STUDY NOTES</div>
-              <div className="paper-heading">A little more<br />clarity, a lot<br />less pressure.</div>
-              <div className="paper-line long" />
-              <div className="paper-line medium" />
-              <div className="paper-line short" />
-              <div className="paper-check"><Check size={15} /></div>
-            </div>
-          </div>
-          <div className="floating-note note-top"><span className="note-icon"><Clock3 size={17} /></span><span><b>On your schedule</b><small>Booking that fits your deadline</small></span></div>
-          <div className="floating-note note-bottom"><span className="note-icon gold-icon"><ShieldCheck size={17} /></span><span><b>Upfront estimates</b><small>No surprises in your quote</small></span></div>
-          <div className="art-caption"><Sparkles size={14} /> Make room for your next big idea</div>
+        <div className="hero-art">
+          <img
+            className="hero-logo"
+            src={`${import.meta.env.BASE_URL}paperpilot-logo.png`}
+            alt="PaperPilot — affordable student writing"
+          />
         </div>
       </div>
       <a href="#services" className="scroll-cue" aria-label="Scroll to services"><ArrowDown size={16} /></a>
@@ -257,8 +246,10 @@ function Pricing() {
               <div className="package-row priority-row">
                 <span><span className="package-bullet" /> Priority</span>
                 <b>
-                  {money(card.rate)} / sheet + {money(card.urgency)} +{" "}
-                  {card.priority == null ? "applicable priority fee" : money(card.priority)}
+                  {money(card.rate)} / sheet +{" "}
+                  {card.priority == null
+                    ? "priority fee confirmed on enquiry"
+                    : `${money(card.priority.min)}–${money(card.priority.max)} priority fee`}
                 </b>
               </div>
               <p className="pricing-footnote">
@@ -293,7 +284,9 @@ function Calculator() {
     `Billable sheets: ${estimate.billableSheets}`,
     `Season: ${season === "peak" ? "Peak" : "Regular"}`,
     `Package: ${category[0].toUpperCase()}${category.slice(1)}`,
-    estimate.total == null
+    estimate.totalRange
+      ? `Estimated price: ${money(estimate.totalRange.min)} – ${money(estimate.totalRange.max)}`
+      : estimate.total == null
       ? "Estimated price: Contact us for priority pricing."
       : `Estimated price: ${money(estimate.total)}`,
     "",
@@ -378,17 +371,21 @@ function Calculator() {
             <div className="breakdown-row"><span>Written pages</span><b>{estimate.writtenPages} pages</b></div>
             <div className="breakdown-row"><span>Per-sheet rate</span><b>{money(estimate.ratePerSheet)} / sheet</b></div>
             <div className="breakdown-row"><span>Sheet charges</span><b>{money(estimate.baseCharge)}</b></div>
-            {category !== "basic" && (
+            {category === "urgent" && (
               <div className="breakdown-row"><span>Urgency charge</span><b>{money(estimate.urgencyCharge)}</b></div>
             )}
             {category === "priority" && estimate.priorityCharge != null && (
-              <div className="breakdown-row"><span>Priority fee</span><b>{money(estimate.priorityCharge)}</b></div>
+              <div className="breakdown-row"><span>Priority fee</span><b>{money(estimate.priorityCharge.min)} – {money(estimate.priorityCharge.max)}</b></div>
             )}
             <div className="estimate-total">
               <span>Estimated total</span>
-              <strong>{estimate.total == null ? "Contact us" : money(estimate.total)}</strong>
+              <strong>
+                {estimate.totalRange
+                  ? `${money(estimate.totalRange.min)} – ${money(estimate.totalRange.max)}`
+                  : estimate.total == null ? "Contact us" : money(estimate.total)}
+              </strong>
             </div>
-            {estimate.total == null && <p className="priority-contact-note">Contact us for priority pricing. The fee depends on advance booking and availability.</p>}
+            {estimate.total == null && !estimate.totalRange && <p className="priority-contact-note">Contact us for priority pricing. The fee depends on advance booking and availability.</p>}
           </div>
           <WhatsAppButton className="button button-whatsapp calc-book-button" message={message}>
             <MessageCircle size={18} /> Enquire on WhatsApp <ArrowRight size={17} />
@@ -468,11 +465,8 @@ function Contact() {
           </WhatsAppButton>
         </div>
         <div className="contact-details">
-          <div className="contact-detail"><span className="detail-icon"><MessageCircle size={17} /></span><div><small>WhatsApp</small><b>{businessConfig.whatsappNumber ? `+${businessConfig.whatsappNumber}` : "Add your WhatsApp number"}</b></div></div>
-          <div className="contact-detail"><span className="detail-icon"><PenLine size={17} /></span><div><small>Email</small><b>{businessConfig.contactEmail}</b></div></div>
+          <div className="contact-detail"><span className="detail-icon"><PenLine size={17} /></span><div><small>Email</small><a href={`mailto:${businessConfig.contactEmail}`}><b>{businessConfig.contactEmail}</b></a></div></div>
           <div className="contact-detail"><span className="detail-icon"><Clock3 size={17} /></span><div><small>Business hours</small><b>{businessConfig.businessHours}</b></div></div>
-          <div className="contact-detail"><span className="detail-icon"><ShieldCheck size={17} /></span><div><small>Location</small><b>{businessConfig.contactAddress}</b></div></div>
-          <div className="contact-note">Business details can be updated in <code>src/config.js</code>.</div>
         </div>
       </div>
     </section>
@@ -485,7 +479,7 @@ function Footer() {
       <div className="container">
         <div className="footer-main">
           <div className="footer-brand-block">
-            <a className="brand footer-brand" href="#home"><span className="brand-mark"><PenLine size={18} /></span>{businessConfig.businessName}</a>
+            <a className="brand footer-brand" href="#home"><img className="brand-logo" src={`${import.meta.env.BASE_URL}paperpilot-icon.png`} alt="" />{businessConfig.businessName}</a>
             <p>Reliable assignment writing, with care in every detail.</p>
           </div>
           <div className="footer-links">
@@ -500,7 +494,6 @@ function Footer() {
           </div>
           <div className="footer-links">
             <span className="footer-label">Get in touch</span>
-            <span>{businessConfig.whatsappNumber || "WhatsApp number not configured"}</span>
             <WhatsAppButton className="footer-chat" message="Hello! I would like to enquire about an assignment.">
               Message us <ArrowUpRight size={14} />
             </WhatsAppButton>
