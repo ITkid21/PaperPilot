@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
   BookOpen,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Clock3,
   FileText,
   Menu,
@@ -495,12 +497,44 @@ function Contact() {
 }
 
 function Reviews({ reviews }) {
+  const trackRef = useRef(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return undefined;
+    const updateScrollButtons = () => {
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      setCanScrollLeft(track.scrollLeft > 2);
+      setCanScrollRight(maxScroll - track.scrollLeft > 2);
+    };
+    updateScrollButtons();
+    track.addEventListener("scroll", updateScrollButtons, { passive: true });
+    window.addEventListener("resize", updateScrollButtons);
+    return () => {
+      track.removeEventListener("scroll", updateScrollButtons);
+      window.removeEventListener("resize", updateScrollButtons);
+    };
+  }, [reviews.length]);
+
   if (!reviews.length) return null;
+  const moveReviews = (direction) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    track.scrollBy({ left: direction * track.clientWidth * 0.8, behavior });
+  };
+
   return (
     <section className="section reviews-section" id="reviews">
       <div className="container">
         <SectionHeading eyebrow="Customer stories" title="Kind words from our customers." centered />
-        <div className="reviews-grid">
+        <div className="reviews-carousel-controls" role="group" aria-label="Review carousel controls">
+          <button type="button" aria-label="Previous reviews" onClick={() => moveReviews(-1)} disabled={!canScrollLeft}><ChevronLeft size={18} /></button>
+          <button type="button" aria-label="Next reviews" onClick={() => moveReviews(1)} disabled={!canScrollRight}><ChevronRight size={18} /></button>
+        </div>
+        <div className="reviews-track" ref={trackRef} aria-label="Customer reviews">
           {reviews.map((review) => {
             const imageUrl = review.image_path
               ? supabase.storage.from("customer-reviews").getPublicUrl(review.image_path).data.publicUrl
@@ -666,11 +700,11 @@ export default function App() {
         <Hero />
         <Services settings={settings} />
         <Pricing settings={settings} />
-        <Reviews reviews={reviews} />
         <Calculator settings={settings} />
         <HowItWorks />
         <ImportantInfo settings={settings} />
         <Contact />
+        <Reviews reviews={reviews} />
       </main>
       <Footer settings={settings} />
     </>

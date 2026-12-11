@@ -218,8 +218,12 @@ button { cursor: pointer; }
 .maintenance-page > p:not(.site-status-note) { max-width: 520px; color: #68798b; font-size: 14px; line-height: 1.8; }
 .maintenance-page .site-status-note { margin-top: 15px; }
 .reviews-section { background: #f7f9fb; }
-.reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 15px; max-width: 930px; margin: 0 auto; }
-.review-card { padding: 22px; border: 1px solid #e3e9ee; border-radius: 10px; background: #fff; }
+.reviews-track { display: flex; gap: 16px; overflow-x: auto; padding: 2px 2px 13px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.reviews-carousel-controls { display: flex; justify-content: flex-end; gap: 8px; margin: -15px 0 13px; }
+.reviews-carousel-controls button { display: grid; place-items: center; width: 36px; height: 36px; color: #355674; border: 1px solid #dce4eb; border-radius: 50%; background: #fff; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.reviews-carousel-controls button:not(:disabled):hover { color: #fff; border-color: var(--navy); background: var(--navy); }
+.reviews-carousel-controls button:disabled { color: #a7b2bc; cursor: not-allowed; }
+.review-card { flex: 0 0 min(80%, 350px); min-height: 205px; padding: 22px; border: 1px solid #e3e9ee; border-radius: 10px; background: #fff; scroll-snap-align: start; }
 .review-stars { display: flex; gap: 3px; color: #c69b42; font-size: 15px; }
 .review-card blockquote { min-height: 60px; margin: 14px 0; color: #596c7f; font-size: 12px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
 .review-card img { display: block; width: 100%; max-height: 190px; object-fit: cover; border-radius: 7px; }
@@ -374,6 +378,9 @@ button { cursor: pointer; }
 :root[data-theme="dark"] .important-section,
 :root[data-theme="dark"] .reviews-section { background: #101f32; }
 :root[data-theme="dark"] .review-card { background: #14243a; border-color: #31465b; }
+:root[data-theme="dark"] .reviews-carousel-controls button { color: #fff; background: #14243a; border-color: #40556c; }
+:root[data-theme="dark"] .reviews-carousel-controls button:not(:disabled):hover { color: #171717; background: #ffd52a; border-color: #ffd52a; }
+:root[data-theme="dark"] .reviews-carousel-controls button:disabled { color: #8492a1; }
 :root[data-theme="dark"] .review-card blockquote { color: #c7c7c7; }
 :root[data-theme="dark"] .review-card > p { color: #fff; }
 :root[data-theme="dark"] .maintenance-page { background: #0c1724; }
