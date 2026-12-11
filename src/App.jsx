@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { businessConfig } from "./config.js";
 import { calculateEstimate, getSeason, getSeasonLabel, getSeasonMonthNames } from "./pricing.js";
+import AdminPage from "./Admin.jsx";
+import { settingsFromRow, supabase } from "./supabase.js";
 
 const money = (amount) => `₹${Number(amount).toLocaleString("en-IN")}`;
 const themeStorageKey = "paperpilot-theme";
@@ -163,13 +165,13 @@ function SectionHeading({ eyebrow, title, description, centered = false }) {
   );
 }
 
-function Services() {
+function Services({ settings }) {
   const services = [
     {
       number: "01",
       title: "Basic booking",
       description: "Standard assignment writing with regular delivery arrangements.",
-      price: `${money(businessConfig.pricing.regularPerSheet)} / sheet`,
+      price: `${money(settings.pricing.regularPerSheet)} / sheet`,
       icon: <BookOpen size={20} />,
       style: "service-blue",
     },
@@ -177,7 +179,7 @@ function Services() {
       number: "02",
       title: "Urgent booking",
       description: "For time-sensitive assignments. Additional urgency charges apply.",
-      price: `From ${money(businessConfig.pricing.regularUrgencyFee)} urgency fee`,
+      price: `From ${money(settings.pricing.regularUrgencyFee)} urgency fee`,
       icon: <Clock3 size={20} />,
       style: "service-gold",
     },
@@ -217,24 +219,24 @@ function Services() {
   );
 }
 
-function Pricing() {
-  const regularMonths = getSeasonMonthNames("regular").join(" · ");
-  const peakMonths = getSeasonMonthNames("peak").join(" · ");
+function Pricing({ settings }) {
+  const regularMonths = getSeasonMonthNames("regular", settings.peakSeasonMonths).join(" · ");
+  const peakMonths = getSeasonMonthNames("peak", settings.peakSeasonMonths).join(" · ");
   const pricingCards = [
     {
       title: "Regular season",
       months: regularMonths,
-      rate: businessConfig.pricing.regularPerSheet,
-      urgency: businessConfig.pricing.regularUrgencyFee,
-      priority: businessConfig.pricing.regularPriorityFee,
+      rate: settings.pricing.regularPerSheet,
+      urgency: settings.pricing.regularUrgencyFee,
+      priority: settings.pricing.regularPriorityFee,
       featured: false,
     },
     {
       title: "Peak season",
       months: peakMonths,
-      rate: businessConfig.pricing.peakPerSheet,
-      urgency: businessConfig.pricing.peakUrgencyFee,
-      priority: businessConfig.pricing.peakPriorityFee,
+      rate: settings.pricing.peakPerSheet,
+      urgency: settings.pricing.peakUrgencyFee,
+      priority: settings.pricing.peakPriorityFee,
       featured: true,
     },
   ];
@@ -282,21 +284,21 @@ function Pricing() {
             </article>
           ))}
         </div>
-        <p className="pricing-note"><ShieldCheck size={16} /> Peak rates apply during these months: {getSeasonMonthNames("peak").join(", ")}. Final booking is confirmed after we review your requirements.</p>
+        <p className="pricing-note"><ShieldCheck size={16} /> Peak rates apply during these months: {getSeasonMonthNames("peak", settings.peakSeasonMonths).join(", ")}. Final booking is confirmed after we review your requirements.</p>
       </div>
     </section>
   );
 }
 
-function Calculator() {
-  const currentSeason = getSeason();
+function Calculator({ settings }) {
+  const currentSeason = getSeason(new Date(), settings.peakSeasonMonths);
   const [sheets, setSheets] = useState(5);
   const [sides, setSides] = useState("one");
   const [category, setCategory] = useState("basic");
   const [season, setSeason] = useState(currentSeason);
   const estimate = useMemo(
-    () => calculateEstimate({ sheets: Number(sheets), sides, category, season }),
-    [sheets, sides, category, season],
+    () => calculateEstimate({ sheets: Number(sheets), sides, category, season, pricing: settings.pricing }),
+    [sheets, sides, category, season, settings.pricing],
   );
   const message = [
     "Hello! I want to book an assignment.",
@@ -445,14 +447,14 @@ function HowItWorks() {
   );
 }
 
-function ImportantInfo() {
+function ImportantInfo({ settings }) {
   const points = [
     "Base charges are calculated per sheet, whether you write on one side or both.",
     "Writing on both sides of one sheet counts as two written pages; the sheet price stays the same.",
     "Urgency charges are additional to per-sheet charges.",
     "Priority booking requires advance booking and is subject to availability.",
     "Priority charges may change depending on pre-booking demand.",
-    `Peak season pricing applies during these months: ${getSeasonMonthNames("peak").join(", ")}.`,
+    `Peak season pricing applies during these months: ${getSeasonMonthNames("peak", settings.peakSeasonMonths).join(", ")}.`,
   ];
 
   return (
@@ -495,7 +497,35 @@ function Contact() {
   );
 }
 
-function Footer() {
+function Reviews({ reviews }) {
+  if (!reviews.length) return null;
+  return (
+    <section className="section reviews-section" id="reviews">
+      <div className="container">
+        <SectionHeading eyebrow="Customer stories" title="Kind words from our customers." centered />
+        <div className="reviews-grid">
+          {reviews.map((review) => {
+            const imageUrl = review.image_path
+              ? supabase.storage.from("customer-reviews").getPublicUrl(review.image_path).data.publicUrl
+              : null;
+            return (
+              <article className="review-card" key={review.id}>
+                <div className="review-stars" aria-label={`${review.rating} out of 5 stars`}>
+                  {Array.from({ length: review.rating }, (_, index) => <span key={index}>★</span>)}
+                </div>
+                <blockquote>{review.review_text}</blockquote>
+                {imageUrl && <img src={imageUrl} alt={`Shared by ${review.customer_name}`} loading="lazy" />}
+                <p>{review.customer_name}</p>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Footer({ settings }) {
   return (
     <footer className="site-footer">
       <div className="container">
@@ -510,8 +540,8 @@ function Footer() {
           </div>
           <div className="footer-links footer-pricing">
             <span className="footer-label">Pricing at a glance</span>
-            <span>Regular: {money(businessConfig.pricing.regularPerSheet)} / sheet</span>
-            <span>Peak: {money(businessConfig.pricing.peakPerSheet)} / sheet</span>
+            <span>Regular: {money(settings.pricing.regularPerSheet)} / sheet</span>
+            <span>Peak: {money(settings.pricing.peakPerSheet)} / sheet</span>
             <a href="#calculator">Calculate your estimate <ArrowRight size={14} /></a>
           </div>
           <div className="footer-links">
@@ -532,6 +562,17 @@ function Footer() {
 
 export default function App() {
   const [themeChoice, setThemeChoice] = useState(getSavedTheme);
+  const [settings, setSettings] = useState(() => ({
+    pricing: businessConfig.pricing,
+    peakSeasonMonths: businessConfig.peakSeasonMonths,
+    isSiteOffline: false,
+    offlineMessage: "We are temporarily unavailable. Please check back soon.",
+  }));
+  const [settingsReady, setSettingsReady] = useState(!supabase);
+  const [settingsError, setSettingsError] = useState("");
+  const [reviews, setReviews] = useState([]);
+  const [reviewsError, setReviewsError] = useState("");
+  const isAdminRoute = window.location.pathname.replace(/\/+$/, "").endsWith("/admin");
   const [systemTheme, setSystemTheme] = useState(() =>
     window.matchMedia(darkModeQuery).matches ? "dark" : "light",
   );
@@ -553,21 +594,88 @@ export default function App() {
     }
   }, [theme, themeChoice]);
 
+  useEffect(() => {
+    if (!supabase || isAdminRoute) return undefined;
+    let active = true;
+    const loadPublicContent = async () => {
+      const [settingsResult, reviewsResult] = await Promise.all([
+        supabase.from("site_settings").select("*").eq("id", 1).single(),
+        supabase.from("customer_reviews").select("id, customer_name, review_text, rating, image_path, created_at")
+          .eq("is_published", true).order("created_at", { ascending: false }),
+      ]);
+      if (!active) return;
+      if (settingsResult.error) {
+        console.error("Could not load live site settings:", settingsResult.error);
+        setSettingsError("Live pricing and availability could not be loaded. The displayed values may be out of date.");
+      } else {
+        setSettings(settingsFromRow(settingsResult.data));
+      }
+      if (reviewsResult.error) {
+        console.error("Could not load customer reviews:", reviewsResult.error);
+        setReviewsError("Customer reviews are temporarily unavailable.");
+      } else {
+        setReviews(reviewsResult.data);
+      }
+      setSettingsReady(true);
+    };
+    void loadPublicContent();
+    return () => { active = false; };
+  }, [isAdminRoute]);
+
+  useEffect(() => {
+    if (!supabase || isAdminRoute) return;
+    const sessionIdKey = "paperpilot-visit-session";
+    const recordedKey = "paperpilot-visit-recorded";
+    let sessionId = window.sessionStorage.getItem(sessionIdKey);
+    if (!sessionId) {
+      sessionId = crypto.randomUUID();
+      window.sessionStorage.setItem(sessionIdKey, sessionId);
+    }
+    if (window.sessionStorage.getItem(recordedKey)) return;
+    window.sessionStorage.setItem(recordedKey, "true");
+    supabase.from("page_visits").insert({
+      session_id: sessionId,
+      page_path: window.location.pathname,
+    }).then(({ error }) => {
+      if (error) {
+        window.sessionStorage.removeItem(recordedKey);
+        console.error("Could not record this website visit:", error);
+      }
+    });
+  }, [isAdminRoute]);
+
   const toggleTheme = () => setThemeChoice(theme === "dark" ? "light" : "dark");
+
+  if (isAdminRoute) return <AdminPage />;
+  if (!settingsReady) return <main className="site-loading" role="status">Loading PaperPilot…</main>;
+  if (settings.isSiteOffline) {
+    return (
+      <main className="maintenance-page">
+        <img src={`${import.meta.env.BASE_URL}paperpilot-logo.png`} alt="PaperPilot" />
+        <span className="section-eyebrow">Temporarily unavailable</span>
+        <h1>We’ll be back soon.</h1>
+        <p>{settings.offlineMessage}</p>
+        {settingsError && <p className="site-status-note" role="status">{settingsError}</p>}
+      </main>
+    );
+  }
 
   return (
     <>
+      {settingsError && <p className="site-status-note" role="status">{settingsError}</p>}
+      {reviewsError && <p className="site-status-note" role="status">{reviewsError}</p>}
       <Header theme={theme} onToggleTheme={toggleTheme} />
       <main>
         <Hero />
-        <Services />
-        <Pricing />
-        <Calculator />
+        <Services settings={settings} />
+        <Pricing settings={settings} />
+        <Reviews reviews={reviews} />
+        <Calculator settings={settings} />
         <HowItWorks />
-        <ImportantInfo />
+        <ImportantInfo settings={settings} />
         <Contact />
       </main>
-      <Footer />
+      <Footer settings={settings} />
     </>
   );
 }

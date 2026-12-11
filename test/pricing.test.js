@@ -57,6 +57,28 @@ test("season detection uses configured calendar months", () => {
   assert.equal(getSeason(new Date(2026, 3, 1)), "peak");
   assert.equal(getSeason(new Date(2026, 9, 1)), "regular");
   assert.equal(getSeason(new Date(2026, 10, 1)), "peak");
+  assert.equal(getSeason(new Date(2026, 3, 1), [1, 2]), "regular");
+  assert.equal(getSeason(new Date(2026, 0, 1), [1, 2]), "peak");
+});
+
+test("estimate uses updated admin pricing without changing the defaults", () => {
+  const updatedPricing = {
+    regularPerSheet: 30,
+    peakPerSheet: 40,
+    regularUrgencyFee: 200,
+    peakUrgencyFee: 300,
+    regularPriorityFee: null,
+    peakPriorityFee: null,
+  };
+
+  assert.equal(calculateEstimate({
+    sheets: 2,
+    sides: "one",
+    category: "urgent",
+    season: "regular",
+    pricing: updatedPricing,
+  }).total, 260);
+  assert.equal(calculateEstimate({ sheets: 2, sides: "one", category: "basic", season: "regular" }).total, 40);
 });
 
 test("invalid sheet counts do not produce negative or fractional pages", () => {
