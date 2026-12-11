@@ -38,6 +38,8 @@ The admin can view anonymous visit counts and a 14-day chart; change regular and
 
 The SQL setup enables row-level security, restricts admin operations to the allowlisted email with an `aal2` MFA session, and allows anonymous users to insert only minimal page-visit events. Public visit counts are approximate and can be spoofed; they are not security or billing records. Review images are limited to JPG, PNG, and WebP files up to 5 MB.
 
+If you already ran an earlier version of the SQL setup, rerun the current [`supabase/setup.sql`](supabase/setup.sql) after updating it. It recreates the admin settings update policy without deleting existing settings or reviews.
+
 Without the Supabase environment variables, the existing static site continues to work with its built-in default prices, but admin sign-in and live management are unavailable. For local testing, copy [`.env.example`](.env.example) to an ignored `.env.local` file and fill in the same two public Supabase values.
 
 ## Deploy to GitHub Pages

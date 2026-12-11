@@ -35,6 +35,19 @@ function AdminPage() {
     if (!supabase) return;
     setStage("dashboard-loading");
     setError("");
+    const adminCheck = await supabase.rpc("is_paperpilot_admin");
+    if (adminCheck.error) {
+      setError(getErrorMessage(adminCheck.error));
+      setStage("dashboard-error");
+      return;
+    }
+    if (adminCheck.data !== true) {
+      const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      const level = assurance.error ? "unknown" : assurance.data.currentLevel || "unknown";
+      setError(`Supabase did not recognize this session as the admin (MFA level: ${level}). Sign in as ${ADMIN_EMAIL} and complete authenticator verification.`);
+      setStage("dashboard-error");
+      return;
+    }
     const [settingsResult, reviewsResult, visitsResult] = await Promise.all([
       supabase.from("site_settings").select("*").eq("id", 1).single(),
       supabase.from("customer_reviews").select("*").order("created_at", { ascending: false }),
@@ -213,7 +226,7 @@ function AdminPage() {
     setSaving(false);
     if (saveError) {
       setError(saveError.code === "PGRST116"
-        ? "No settings row was updated. Sign out and sign in again with the admin account, then retry."
+        ? "Supabase verified the admin session but found no settings row to update. Re-run supabase/setup.sql in this project's SQL Editor and confirm the site_settings row with id 1 exists."
         : getErrorMessage(saveError));
       return;
     }

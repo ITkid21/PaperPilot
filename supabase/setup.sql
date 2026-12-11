@@ -88,8 +88,9 @@ drop policy if exists "Public can read site settings" on public.site_settings;
 create policy "Public can read site settings"
   on public.site_settings for select to anon, authenticated using (true);
 drop policy if exists "MFA admin can manage site settings" on public.site_settings;
-create policy "MFA admin can manage site settings"
-  on public.site_settings for all to authenticated
+drop policy if exists "MFA admin can update site settings" on public.site_settings;
+create policy "MFA admin can update site settings"
+  on public.site_settings for update to authenticated
   using (public.is_paperpilot_admin()) with check (public.is_paperpilot_admin());
 
 drop policy if exists "Public can read published reviews" on public.customer_reviews;
@@ -114,7 +115,9 @@ revoke all on function public.admin_visit_summary() from public, anon;
 grant execute on function public.admin_visit_summary() to authenticated;
 grant select on public.site_settings, public.customer_reviews to anon, authenticated;
 grant insert on public.page_visits to anon, authenticated;
-grant insert, update, delete on public.site_settings, public.customer_reviews to authenticated;
+revoke insert, delete on public.site_settings from authenticated;
+grant update on public.site_settings to authenticated;
+grant insert, update, delete on public.customer_reviews to authenticated;
 grant select on public.page_visits to authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
