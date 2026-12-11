@@ -206,12 +206,15 @@ function AdminPage() {
     setMessage("");
     const { data, error: saveError } = await supabase
       .from("site_settings")
-      .upsert(settingsToRow(draft))
+      .update(settingsToRow(draft))
+      .eq("id", 1)
       .select("*")
       .single();
     setSaving(false);
     if (saveError) {
-      setError(getErrorMessage(saveError));
+      setError(saveError.code === "PGRST116"
+        ? "No settings row was updated. Sign out and sign in again with the admin account, then retry."
+        : getErrorMessage(saveError));
       return;
     }
     const savedSettings = settingsFromRow(data);

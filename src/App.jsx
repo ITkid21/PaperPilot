@@ -295,7 +295,7 @@ function Calculator({ settings }) {
   const [sheets, setSheets] = useState(5);
   const [sides, setSides] = useState("one");
   const [category, setCategory] = useState("basic");
-  const [season, setSeason] = useState(currentSeason);
+  const season = currentSeason;
   const estimate = useMemo(
     () => calculateEstimate({ sheets: Number(sheets), sides, category, season, pricing: settings.pricing }),
     [sheets, sides, category, season, settings.pricing],
@@ -381,13 +381,10 @@ function Calculator({ settings }) {
                   <option value="priority">Priority</option>
                 </select>
               </label>
-              <label className="select-field">
-                <span className="field-label">Season</span>
-                <select value={season} onChange={(event) => setSeason(event.target.value)}>
-                  <option value="regular">Regular season</option>
-                  <option value="peak">Peak season</option>
-                </select>
-              </label>
+              <div className="select-field">
+                <span className="field-label">Current season</span>
+                <div className="season-readonly" aria-live="polite">{getSeasonLabel(season)}</div>
+              </div>
             </div>
           </div>
           <div className="estimate-breakdown" aria-live="polite">
